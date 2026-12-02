@@ -15,8 +15,13 @@
 | event | string | 是 | 事件类型（见下表） |
 | outcome | string | 否 | pass / fail / upgrade / pending（视事件类型而定） |
 | detail | string | 否 | 人类可读的简要说明 |
+| item_id | string | 否 | 经验/规范条目 id（experience_* 事件用） |
+| item_type | string | 否 | lesson / norm（experience_* 事件用） |
+| scope | string | 否 | project / global（experience_* 事件用） |
+| domain | string | 否 | 领域标签（experience_* 事件用） |
+| confidence | string | 否 | low / medium / high（experience_* 事件用） |
 
-## 7 类事件
+## 10 类事件
 
 ### 1. level_judged
 **触发点**：global-rules Step 1 级别判定后
@@ -72,6 +77,30 @@
 **示例**：
 ```json
 {"ts":"2026-08-26T09:00:00+08:00","project":"PodBase","agent":"windsurf","skill":"imp-onboard","level":"新项目","event":"onboard","detail":"接手 PodBase 项目，初始化 memory"}
+```
+
+### 8. experience_captured
+**触发点**：imp-experience 写入一条规范/经验条目后
+**必填字段**：ts, project, agent, skill="imp-experience", level, event="experience_captured", item_id, item_type, scope, domain, confidence, detail
+**示例**：
+```json
+{"ts":"2026-12-02T15:00:00+08:00","project":"通明湖","agent":"devin","skill":"imp-experience","level":"任务级","event":"experience_captured","item_id":"forum-template-16x9","item_type":"norm","scope":"project","domain":"pptx","confidence":"medium","detail":"论坛嘉宾模板当前为16:9"}
+```
+
+### 9. experience_injected
+**触发点**：平台适配层（如 Devin UserPromptSubmit hook）向上下文注入经验/规范后
+**必填字段**：ts, project, agent, skill="imp-experience", level, event="experience_injected", detail（注入了哪几条 item_id，逗号分隔）
+**示例**：
+```json
+{"ts":"2026-12-03T10:00:00+08:00","project":"通明湖","agent":"devin","skill":"imp-experience","level":"任务级","event":"experience_injected","detail":"pptx-copy-image-relationships,pptx-render-verify"}
+```
+
+### 10. experience_feedback
+**触发点**：经验/规范被复用后产生反馈时（成功复用、场景不匹配、复用失败、被降权/废弃/复审）
+**必填字段**：ts, project, agent, skill="imp-experience", level, event="experience_feedback", item_id, outcome（reused / mismatch / failed / narrowed / deprecated / review）, detail
+**示例**：
+```json
+{"ts":"2026-12-05T11:00:00+08:00","project":"某项目","agent":"windsurf","skill":"imp-experience","level":"任务级","event":"experience_feedback","item_id":"forum-template-16x9","outcome":"mismatch","detail":"本场活动模板改为20:9，规范不适用，保持原状"}
 ```
 
 ## 写入规则

@@ -41,7 +41,7 @@ function Get-CoreSkills {
   param([string]$CoreDir)
   $skillFiles = @(
     "imp-onboard", "imp-intent", "imp-feature", "imp-architect",
-    "imp-debug", "imp-verify", "imp-reflect"
+    "imp-debug", "imp-verify", "imp-reflect", "imp-experience"
   )
   $skills = @()
   foreach ($name in $skillFiles) {

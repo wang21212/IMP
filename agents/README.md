@@ -32,7 +32,7 @@ function Deploy-<AgentName> {
 |------|------|
 | `Parse-CoreFile $path` | 解析 core 文件 frontmatter + body |
 | `Build-Frontmatter $fm $fields` | 生成 YAML frontmatter（指定字段顺序） |
-| `Get-CoreSkills $coreDir` | 获取 7 个 skill 文件 |
+| `Get-CoreSkills $coreDir` | 获取 8 个 skill 文件 |
 | `Get-CoreGlobalRules $coreDir` | 获取 global-rules.md 内容 |
 | `Write-File $path $content` | 跨平台写文件（自动建目录） |
 | `Expand-Path "~/..."` | 展开 ~ 路径 |
@@ -61,3 +61,14 @@ core skill 文件统一含 `name`, `description`, `whenToUse` 三个字段。
 
 - **全局 agent**（Windsurf, DSH, Claude Code, Codex）：部署到 `~/.<agent>/`，所有项目共享
 - **项目级 agent**（Cursor, Devin）：部署到 `<项目>/.<agent>/`，需要每个项目单独跑
+
+### Devin experience hook
+
+`devin.ps1` 额外提供两个 action（用户级，与项目级 skills 部署独立）：
+
+```powershell
+pwsh agents/devin.ps1 -CoreDir <core> -AgentsDir <agents> -Action deploy-experience-hook
+pwsh agents/devin.ps1 -CoreDir <core> -AgentsDir <agents> -Action remove-experience-hook
+```
+
+deploy-experience-hook：创建 `~/.imp/experience/{norms,lessons,bin}`，把 `devin-extras/imp-experience-inject.ps1` 复制到 `bin/`，向 Devin 用户级 `config.json`（Windows: `%APPDATA%\devin\config.json`）的 `hooks.UserPromptSubmit` 合并一条 command hook（先备份、幂等、不覆盖既有配置）。hook 在用户提交 prompt 时匹配经验/规范条目，通过 `additionalContext` 软注入参考（非硬规则）。

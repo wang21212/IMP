@@ -33,6 +33,7 @@
 3. 状态同步：每次对话结束前，自动更新 `.imp/memory/session-state.md`
 4. 影响范围暴露：任何代码/配置改动前，必须列出直接影响和间接影响，把「没查的项」显式暴露出来，不得藏在脑中直接动手。具体执行格式见 imp-debug / imp-feature / imp-architect 的皮骨检查步骤
 5. 级判落盘：每次级别判定后，必须向 `<项目根>/.imp/trace/events.ndjson` 追加一条 `level_judged` 事件（一行 JSON，schema 见 imp-trace-spec）。项目根 = 含 `.imp/` 目录的最近祖先目录；找不到则静默跳过，不阻塞主流程。这是唯一强制的 trace 事件，其余事件按各 skill 要求写入。
+6. 经验扫描：任务/对话结束前，若本次发生弯路、纠偏（correction）、验证失败、用户纠正或发现可复用场景规范，调用 imp-experience 判断是否沉淀为规范/经验条目；没有则跳过。经验与规范是软参考不是硬规则，写入规则见 imp-experience。
 
 ## Step 3: 自迭代回路（IMP 自身）
 当 cwd 为 IMP 源仓库本身时，IMP 走自身流程迭代自身（自举）：

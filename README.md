@@ -78,7 +78,7 @@ IMP 仓库采用「核心协议 + agent 部署脚本」架构，无 build 步骤
 ```
 core/              核心协议（平台无关，唯一修改源）
   global-rules.md     入口路由器
-  imp-*.md            7 个 skill（含 frontmatter）
+  imp-*.md            8 个 skill（含 frontmatter）
   imp-trace-spec.md   trace 事件规范
 
 agents/            agent 部署脚本（每个 agent 一个薄脚本）
@@ -88,7 +88,8 @@ agents/            agent 部署脚本（每个 agent 一个薄脚本）
   claude-code.ps1     部署到 ~/.claude/
   codex.ps1           部署到 ~/.codex/ + ~/.agents/
   cursor.ps1          部署到 <项目>/.cursor/rules/
-  devin.ps1           部署到 <项目>/.devin/skills/
+  devin.ps1           部署到 <项目>/.devin/skills/ + 用户级 experience hook
+  devin-extras/       Devin 平台额外文件（experience 注入 hook 脚本）
   dsh-extras/         DSH 平台额外文件（preset、tool-mapping）
   README.md           如何添加新 agent
 
@@ -109,7 +110,7 @@ Layer 1: Global Rules（入口路由器）
   → DSH: ~/.dsh/skills/imp/SKILL.md（入口 skill）
 
 Layer 2: Global Skills（编排逻辑）
-  7 个 Skill，覆盖全部工作场景，包含完整 SOP
+  8 个 Skill，覆盖全部工作场景，包含完整 SOP
   → Windsurf: ~/.codeium/windsurf/skills/imp-*/SKILL.md
   → Claude Code: ~/.claude/commands/imp-*.md
   → Codex: ~/.agents/skills/imp-*/SKILL.md
@@ -120,7 +121,7 @@ Layer 3: Project Memory（状态存储）
   → 存放位置：[项目根]/.imp/memory/（跨工具统一状态根，所有 agent 共享）
 ```
 
-### 7 个 Skill
+### 8 个 Skill
 
 | Skill | 职责 | 触发时机 |
 |-------|------|----------|
@@ -131,6 +132,7 @@ Layer 3: Project Memory（状态存储）
 | `imp-debug` | Bug 修复流程——复现→定位→皮骨检查→最小改动 | 修复已有功能错误行为 |
 | `imp-verify` | 落地验证——每个工作单元完成后必须执行，输出结构化结果 | 任何工作单元完成后 |
 | `imp-reflect` | 自迭代评估——汇聚本机所有项目 trace，识别模式，产出评估报告和候选改进项 | 用户说「评估 IMP」时 |
+| `imp-experience` | 经验/规范闭环——弯路、纠偏、场景约束蒸馏为带证据/置信度/适用边界的条目，软注入后续任务并随反馈衰退 | 任务收尾经验扫描；走弯路/被纠正/验证失败后 |
 
 ### 4 个 Memory 文件
 
@@ -140,6 +142,11 @@ Layer 3: Project Memory（状态存储）
 | `intent-log.md` | 意图锚点日志，记录每次锁定的意图 | 每次 imp-intent 完成后追加 |
 | `milestone-state.md` | 里程碑追加快照（最新版本在顶部，含 diff 标注） | 里程碑状态变更时追加新版本 |
 | `session-state.md` | 对话断点——任务/进展/下一步 | 每次对话结束前写入 |
+
+另有可选的**经验/规范存储**（imp-experience 维护，非硬规则，详见 core/imp-experience.md）：
+
+- 项目级：`<项目根>/.imp/memory/experience/{norms,lessons}/`——本项目场景约束与弯路经验
+- 用户级：`~/.imp/experience/{norms,lessons}/`——跨项目可复用经验，需去除项目特有信息
 
 ### 四级问题分类
 
