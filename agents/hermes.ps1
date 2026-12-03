@@ -1,6 +1,6 @@
 # IMP → Hermes (NousResearch) 部署脚本
 # 入口 skill imp → ~/.hermes/skills/imp/SKILL.md (global-rules + frontmatter)
-# 7 skills → ~/.hermes/skills/imp-*/SKILL.md (frontmatter: name, description, whenToUse)
+# optional skills（当前仅 imp-experience） → ~/.hermes/skills/imp-*/SKILL.md (frontmatter: name, description, whenToUse)
 
 param([string]$CoreDir, [string]$AgentsDir, [switch]$DryRun, [string]$Action = "deploy", [string]$TargetDir = ".")
 
@@ -20,7 +20,7 @@ switch ($Action) {
 
     # 1. 入口 skill: imp (global-rules)
     $globalRules = Get-CoreGlobalRules $CoreDir
-    $impFrontmatter = "---`nname: imp`ndescription: IMP（Intent Management Protocol）全局入口路由 — 每次对话自动加载，断点恢复 → 四级判定 → 路由到 imp-* 技能。`n---`n`n"
+    $impFrontmatter = "---`nname: imp`ndescription: IMP（Intent Management Protocol）全局规则 — 断点恢复、执行契约、证据门槛与结构性变更确认。`n---`n`n"
     $impContent = $impFrontmatter + $globalRules
     $impPath = "$skillsDst/imp/SKILL.md"
     if (-not $DryRun) {
@@ -28,7 +28,7 @@ switch ($Action) {
     }
     Write-Host "  [entry-skill] imp → $impPath" -ForegroundColor Green
 
-    # 2. 7 skills (keep whenToUse)
+    # 2. optional skills（当前仅 imp-experience） (keep whenToUse)
     $skills = Get-CoreSkills $CoreDir
     foreach ($skill in $skills) {
       $fm = Build-Frontmatter $skill.Frontmatter @("name", "description", "whenToUse")

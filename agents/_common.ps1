@@ -6,7 +6,13 @@
 function Parse-CoreFile {
   param([string]$Path)
   $raw = (Get-Content $Path -Raw -Encoding UTF8).TrimEnd()
-  if ($raw -match '(?s)^---\r?\n(.*?)\r?\n---\r?\n(.*)') {
+  if ($raw -match '(?s)^---
+?
+(.*?)
+?
+---
+?
+(.*)') {
     $yamlBlock = $matches[1]
     $body = $matches[2].TrimStart()
     $fm = @{}
@@ -35,14 +41,12 @@ function Build-Frontmatter {
   return "---`n$($lines -join "`n")`n---`n`n"
 }
 
-# 读取 core 目录下所有 skill 文件（含 frontmatter）
+# 读取 core 目录下启用的 skill 文件（含 frontmatter）
 # 返回数组：@{ Name; File; Frontmatter; Body }
 function Get-CoreSkills {
   param([string]$CoreDir)
-  $skillFiles = @(
-    "imp-onboard", "imp-intent", "imp-feature", "imp-architect",
-    "imp-debug", "imp-verify", "imp-reflect", "imp-experience"
-  )
+  # v2 退役原 7 个编排 skill；仅保留可选的 imp-experience 软经验闭环
+  $skillFiles = @("imp-experience")
   $skills = @()
   foreach ($name in $skillFiles) {
     $path = "$CoreDir/$name.md"
@@ -89,7 +93,7 @@ function Expand-Path {
   if ($Path -match '^~(.*)') {
     return (Get-HomeDir) + $matches[1]
   }
-  return $Path -replace '\\','/'
+  return $Path -replace '','/'
 }
 
 # upsert IMP 内容到已有文件（以 "# IMP" 为标记，替换标记后所有内容）

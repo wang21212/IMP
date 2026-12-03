@@ -1,6 +1,6 @@
 # IMP → Claude Code 部署脚本
 # global rules → ~/.claude/CLAUDE.md (upsert)
-# 7 skills → ~/.claude/commands/imp-*.md (slash commands, 纯 markdown 无 frontmatter)
+# optional skills → ~/.claude/commands/imp-*.md (slash commands, 纯 markdown 无 frontmatter)
 
 param([string]$CoreDir, [string]$AgentsDir, [switch]$DryRun, [string]$Action = "deploy", [string]$TargetDir = ".")
 

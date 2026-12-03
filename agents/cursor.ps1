@@ -1,7 +1,7 @@
 # IMP → Cursor 部署脚本
 # Cursor 没有全局 rules 文件，IMP 部署到项目级：
 # global rules → <项目>/.cursor/rules/imp-global.mdc (alwaysApply: true)
-# 7 skills → <项目>/.cursor/rules/imp-*.mdc (alwaysApply: false, agent-requested)
+# optional skills（当前仅 imp-experience） → <项目>/.cursor/rules/imp-*.mdc (alwaysApply: false, agent-requested)
 
 param([string]$CoreDir, [string]$AgentsDir, [switch]$DryRun, [string]$Action = "deploy", [string]$TargetDir = ".")
 
@@ -29,14 +29,14 @@ switch ($Action) {
 
     # 1. Global rules → imp-global.mdc (alwaysApply: true)
     $globalRules = Get-CoreGlobalRules $CoreDir
-    $globalMdc = "---`ndescription: IMP 全局入口路由 — 每次对话自动加载，断点恢复 → 四级判定 → 路由到 imp-* 技能`nalwaysApply: true`n---`n`n" + $globalRules
+    $globalMdc = "---`ndescription: IMP 全局规则 — 断点恢复、执行契约、证据门槛与结构性变更确认`nalwaysApply: true`n---`n`n" + $globalRules
     $globalPath = "$rulesDir/imp-global.mdc"
     if (-not $DryRun) {
       Write-File $globalPath $globalMdc
     }
     Write-Host "  [global-rules] → $globalPath (alwaysApply)" -ForegroundColor Green
 
-    # 2. 7 skills → imp-*.mdc (agent-requested, 不 alwaysApply)
+    # 2. optional skills（当前仅 imp-experience） → imp-*.mdc (agent-requested, 不 alwaysApply)
     $skills = Get-CoreSkills $CoreDir
     foreach ($skill in $skills) {
       $desc = if ($skill.Frontmatter.description) { $skill.Frontmatter.description } else { $skill.Name }

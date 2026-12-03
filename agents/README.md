@@ -32,7 +32,7 @@ function Deploy-<AgentName> {
 |------|------|
 | `Parse-CoreFile $path` | 解析 core 文件 frontmatter + body |
 | `Build-Frontmatter $fm $fields` | 生成 YAML frontmatter（指定字段顺序） |
-| `Get-CoreSkills $coreDir` | 获取 8 个 skill 文件 |
+| `Get-CoreSkills $coreDir` | 获取启用的 skill 文件（当前仅 `imp-experience`） |
 | `Get-CoreGlobalRules $coreDir` | 获取 global-rules.md 内容 |
 | `Write-File $path $content` | 跨平台写文件（自动建目录） |
 | `Expand-Path "~/..."` | 展开 ~ 路径 |

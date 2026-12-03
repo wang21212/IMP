@@ -30,6 +30,8 @@ whenToUse: 任务/对话收尾做经验扫描时；发生弯路、纠偏、验�
 
 ## 存储分层
 
+这里的 `trace` 只指 `<项目根>/.imp/trace/events.ndjson` 轻量留痕；写入失败静默，不恢复 v1 的集中式 trace schema 或 reflect 机制。
+
 ```text
 <项目根>/.imp/memory/experience/     # 项目级（默认）
   norms/      # 项目规范
@@ -132,7 +134,7 @@ capture → draft → active → validated
 
 ## 与 skill 资产的关系
 
-- 经验稳定、高频、高置信后，由 imp-reflect 建议合并进对应 skill（如 pptx），**需人确认**
+- 经验稳定、高频、高置信后，可由使用者或维护者复审并建议合并进对应 skill（如 pptx），**需人确认**
 - 已存在的 skill 资产登记在用户级 `~/.imp/experience/assets.md`，不重复复制其内容
 - 经验 ≠ skill：经验是半成品仓，skill 是成品
 

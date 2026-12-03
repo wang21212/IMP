@@ -41,7 +41,7 @@ switch ($Action) {
     }
     Write-Host "  [global-rules] → $globalPath" -ForegroundColor Green
 
-    # 2. 7 skills → ~/.trae-cn/skills/ (SKILL.md, frontmatter: name, description)
+    # 2. optional skills（当前仅 imp-experience） → ~/.trae-cn/skills/ (SKILL.md, frontmatter: name, description)
     $skills = Get-CoreSkills $CoreDir
     foreach ($skill in $skills) {
       $fm = Build-Frontmatter $skill.Frontmatter @("name", "description")

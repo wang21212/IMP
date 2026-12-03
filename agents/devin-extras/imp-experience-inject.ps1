@@ -109,7 +109,7 @@ try {
     $evt = @{
       ts = (Get-Date).ToString("yyyy-MM-ddTHH:mm:sszzz")
       project = Split-Path $projRoot -Leaf
-      agent = "devin"; skill = "imp-experience"; level = "任务级"
+      agent = "devin"; skill = "imp-experience"
       event = "experience_injected"; detail = ($ids -join ",")
     } | ConvertTo-Json -Compress
     [System.IO.File]::AppendAllText((Join-Path $traceDir "events.ndjson"), $evt + "`n", [System.Text.Encoding]::UTF8)

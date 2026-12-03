@@ -10,5 +10,7 @@ Thumbs.db
 /.cursor/
 
 # IMP 自身运行时状态（自举）：memory/trace/evaluations/registry 都是本机运行时数据
-# clone 后由 imp-onboard 或 discover-projects.ps1 自动生成
+# clone 后由项目初始化或 discover-projects.ps1 自动生成
 /.imp/
+/.devin/backups/
+/.devin/skills/

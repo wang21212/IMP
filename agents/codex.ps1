@@ -1,6 +1,6 @@
 # IMP → Codex (OpenAI Codex CLI) 部署脚本
 # global rules → ~/.codex/AGENTS.md (upsert)
-# 7 skills → ~/.agents/skills/imp-*/SKILL.md (Codex 的 skills 目录)
+# optional skills（当前仅 imp-experience） → ~/.agents/skills/imp-*/SKILL.md (Codex 的 skills 目录)
 
 param([string]$CoreDir, [string]$AgentsDir, [switch]$DryRun, [string]$Action = "deploy", [string]$TargetDir = ".")
 

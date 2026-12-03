@@ -34,7 +34,7 @@ IMP 就是为了解决这三件事：**把意图管理、分层治理、状态�
 - **意图涌现**：很多意图在执行过程中才会变清晰，框架要允许这个过程，而不是强迫一开始就锁死
 - **意图完备度**：意图不是越详细越好，也不是越简单越好——大事要讲清楚，小事点到即止
 
-IMP 的 `imp-intent` Skill 将这个过程结构化为三个阶段：描述 → 细化 → 可行性验证，并用三维度评估（横向冲突 × 纵向兼容 × 意图完备度）防止意图未成熟就开始执行。
+v1 曾用 `imp-intent` Skill 把这一过程结构化为固定 SOP；v2 不再强制多轮循环，但保留同一条底线：意图、授权范围和完成判据未清时，不得推进有副作用的执行。
 
 ### 二、骨与皮要分开治理
 
@@ -59,7 +59,7 @@ IMP 的规则只做两件事：
 
 **规则越少越好，但必须守住。**
 
-这也意味着 IMP 不用枚举所有场景。级别判定本身是递归的：骨架级任务拆解后，每个子任务重新判级；功能级执行中发现需改骨架，升级路由。大事套中事套小事，同一套判定逻辑在每个粒度上复用。用涌现代替枚举，而不是不断加 imp-xxx 来覆盖新场景。
+这也意味着 IMP 不用枚举所有场景。v2 不再要求显式级别路由，但结构性风险仍需递归识别：大任务拆解后，每个子任务都重新检查是否触及数据模型、架构、部署或核心接口。用涌现代替枚举，而不是不断加 imp-xxx 来覆盖新场景。
 
 ### 四、状态持久化，上下文可恢复
 
@@ -77,9 +77,8 @@ IMP 仓库采用「核心协议 + agent 部署脚本」架构，无 build 步骤
 
 ```
 core/              核心协议（平台无关，唯一修改源）
-  global-rules.md     入口路由器
-  imp-*.md            8 个 skill（含 frontmatter）
-  imp-trace-spec.md   trace 事件规范
+  global-rules.md     全局规则（断点恢复 + 执行契约 + 证据门槛 + 结构变更禁令）
+  imp-experience.md   可选经验/规范闭环（软参考，非硬规则）
 
 agents/            agent 部署脚本（每个 agent 一个薄脚本）
   _common.ps1         共享函数（解析 core、写文件、upsert）
@@ -99,29 +98,26 @@ scripts/           discover-projects.ps1（扫描本机 IMP 项目）
 
 **核心设计**：`core/` 是唯一修改源。`install.ps1` 读 `core/`，运行时加 frontmatter，直接写到各 agent 的配置位置。没有 build 步骤，没有产物目录，没有占位符注入。
 
-运行时三层：
+运行时两层（v2 精简版，2026-11；外加一个可选经验层）：
 
 ```
-Layer 1: Global Rules（入口路由器）
-  每次对话自动加载，判断问题级别，路由到对应 Skill
+Layer 1: Global Rules（全局约束）
+  每次对话自动加载：断点恢复 + 执行契约 + 证据门槛 + 结构性变更禁令
   → Windsurf: ~/.codeium/windsurf/memories/global_rules.md
   → Claude Code: ~/.claude/CLAUDE.md
   → Codex: ~/.codex/AGENTS.md
   → DSH: ~/.dsh/skills/imp/SKILL.md（入口 skill）
 
-Layer 2: Global Skills（编排逻辑）
-  8 个 Skill，覆盖全部工作场景，包含完整 SOP
-  → Windsurf: ~/.codeium/windsurf/skills/imp-*/SKILL.md
-  → Claude Code: ~/.claude/commands/imp-*.md
-  → Codex: ~/.agents/skills/imp-*/SKILL.md
-  → DSH: ~/.dsh/skills/imp-*/SKILL.md
-
-Layer 3: Project Memory（状态存储）
-  4 个 Markdown 文件，持久化项目状态，跨对话保持上下文
+Layer 2: Project Memory（状态存储）
+  Markdown 文件持久化项目状态，跨对话保持上下文
   → 存放位置：[项目根]/.imp/memory/（跨工具统一状态根，所有 agent 共享）
 ```
 
-### 8 个 Skill
+可选经验层：`imp-experience` 把弯路、纠偏和场景约束蒸馏为带证据、置信度和适用边界的软参考条目。项目级默认存放在 `<项目根>/.imp/memory/experience/{norms,lessons}/`；跨项目复用条目经过去项目化后放在 `~/.imp/experience/{norms,lessons}/`。它不是 v1 编排 SOP 的恢复，也不构成硬规则。
+
+> v1 的 7 个编排 Skill、集中式 trace 事件机器与 imp-reflect 自迭代回路已退役（实测积累失败：schema 不可达 + 写入靠自觉 + 消费无反馈），归档于 `.imp/archive/protocol-v1/`。下方 v1 结构表格保留作历史参考。
+
+### 7 个 Skill（v1，已退役）
 
 | Skill | 职责 | 触发时机 |
 |-------|------|----------|
@@ -132,7 +128,6 @@ Layer 3: Project Memory（状态存储）
 | `imp-debug` | Bug 修复流程——复现→定位→皮骨检查→最小改动 | 修复已有功能错误行为 |
 | `imp-verify` | 落地验证——每个工作单元完成后必须执行，输出结构化结果 | 任何工作单元完成后 |
 | `imp-reflect` | 自迭代评估——汇聚本机所有项目 trace，识别模式，产出评估报告和候选改进项 | 用户说「评估 IMP」时 |
-| `imp-experience` | 经验/规范闭环——弯路、纠偏、场景约束蒸馏为带证据/置信度/适用边界的条目，软注入后续任务并随反馈衰退 | 任务收尾经验扫描；走弯路/被纠正/验证失败后 |
 
 ### 4 个 Memory 文件
 
@@ -143,12 +138,9 @@ Layer 3: Project Memory（状态存储）
 | `milestone-state.md` | 里程碑追加快照（最新版本在顶部，含 diff 标注） | 里程碑状态变更时追加新版本 |
 | `session-state.md` | 对话断点——任务/进展/下一步 | 每次对话结束前写入 |
 
-另有可选的**经验/规范存储**（imp-experience 维护，非硬规则，详见 core/imp-experience.md）：
+### 四级问题分类（v1，已退役）
 
-- 项目级：`<项目根>/.imp/memory/experience/{norms,lessons}/`——本项目场景约束与弯路经验
-- 用户级：`~/.imp/experience/{norms,lessons}/`——跨项目可复用经验，需去除项目特有信息
-
-### 四级问题分类
+v2 不再要求输出级别判定行和 skill 路由；只保留一条底线：改数据模型/架构/部署等结构性变更前必须先影响分析并取得人确认。
 
 | 级别 | 判定标准 | 执行路径 |
 |------|----------|----------|
@@ -212,9 +204,7 @@ pwsh install.ps1 cursor --target=/path   # 项目级 agent 部署到指定项目
 
 ### 初始化项目 Memory
 
-安装 IMP 到 agent 后，在目标项目中**新开一个对话**，说「接手项目」，触发 `imp-onboard`。
-
-AI 会自动扫描项目结构，产出接手备忘录，并在项目根目录创建 `.imp/memory/` 及 4 个 Memory 文件。
+安装 IMP 到 agent 后，在目标项目中手动创建 `.imp/memory/` 并放一份 `session-state.md`（任务/进展/下一步四行即可），或直接让 AI 初始化。
 
 ### 添加新 Agent
 
@@ -230,11 +220,11 @@ IMP 的 agent 定义：LLM 控制的、通过 read/write/create/delete 操作文
 
 AI 在每次对话开始会：
 
-1. 检查 `session-state.md`——有断点则询问是否继续上次任务
-2. 判断问题级别，输出 `[IMP] 级别: xxx`
-3. 路由到对应 Skill，按 SOP 执行
+1. 检查 `session-state.md`——有断点则说明上次任务/进展/下一步
+2. 对话结束前把当前任务状态写回 `session-state.md`
+3. 执行中遵守执行契约：结论绑证据、副作用先核实、结构性变更先确认
 
-你只需要正常描述你的需求，IMP 在背后保证流程的严谨性。
+你只需要正常描述你的需求，IMP 在背后守住底线。
 
 ---
 
@@ -274,7 +264,7 @@ switch ($Action) {
 
 ## 未来方向
 
-IMP 目前是 v1，核心流程已经稳定，但有几个方向值得继续深化：
+IMP 目前是 v2 精简版，核心底线已经稳定，但有几个方向值得继续深化：
 
 - **意图管理精进**：意图完备度评估、大事/小事自适应深化、人与 AI 之间意图传递的噪音处理
 - **验证体系升级**：更细粒度的验证分级，兜底的同时给高质量验证留空间

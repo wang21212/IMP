@@ -111,8 +111,8 @@ if (-not (Test-Path $registryPath)) {
   $header = @"
 # 本机使用 IMP 的项目注册表
 
-> imp-onboard 执行时往这里追加一行；imp-reflect 按此表扫描各项目 trace。
-> 老项目首次跑 imp-reflect 时由 scripts/discover-projects.ps1 自动补登记。
+> 项目初始化或发现脚本执行时往这里追加一行。
+> 老项目可由 scripts/discover-projects.ps1 自动补登记。
 
 | 项目名 | 路径 | 登记时间 | 最近活跃 |
 |--------|------|----------|----------|
@@ -131,6 +131,6 @@ Write-Host "=== Discovery complete ===" -ForegroundColor Cyan
 Write-Host "New projects registered: $($discovered.Count)"
 $legacyCount = ($discovered | Where-Object { $_.Legacy }).Count
 if ($legacyCount -gt 0) {
-  Write-Host "  (of which $legacyCount use legacy .windsurf/memory/ — run dsh/migrate-memory.ps1 to migrate)"
+  Write-Host "  (of which $legacyCount use legacy .windsurf/memory/ — run scripts/migrate-memory.ps1 to migrate)"
 }
 Write-Host "Registry: $registryPath"

@@ -1,7 +1,7 @@
 # IMP → OpenClaw 部署脚本
 # OpenClaw 用 workspace/AGENTS.md 作为主要指令文件
 # global rules → ~/.openclaw/workspace/AGENTS.md (upsert)
-# 7 skills → ~/.openclaw/workspace/imp-skills/imp-*.md (作为参考文件)
+# optional skills（当前仅 imp-experience） → ~/.openclaw/workspace/imp-skills/imp-*.md (作为参考文件)
 
 param([string]$CoreDir, [string]$AgentsDir, [switch]$DryRun, [string]$Action = "deploy", [string]$TargetDir = ".")
 
@@ -28,7 +28,7 @@ switch ($Action) {
     }
     Write-Host "  [global-rules] → $agentsMd (upsert)" -ForegroundColor Green
 
-    # 2. 7 skills → imp-skills/ (纯 markdown，OpenClaw 按需读取)
+    # 2. optional skills（当前仅 imp-experience） → imp-skills/ (纯 markdown，OpenClaw 按需读取)
     $skills = Get-CoreSkills $CoreDir
     foreach ($skill in $skills) {
       $content = $skill.Body

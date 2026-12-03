@@ -1,6 +1,6 @@
 # IMP → WorkBuddy (腾讯) 部署脚本
 # global rules → ~/.codebuddy/CODEBUDDY.md (upsert)
-# 7 skills → ~/.codebuddy/skills/imp-*/SKILL.md (frontmatter: name, description)
+# optional skills（当前仅 imp-experience） → ~/.codebuddy/skills/imp-*/SKILL.md (frontmatter: name, description)
 #
 # 注：产品名为 WorkBuddy（腾讯云代码助手），配置目录为 ~/.codebuddy/
 
@@ -28,7 +28,7 @@ switch ($Action) {
     }
     Write-Host "  [global-rules] → $codebuddyMd (upsert)" -ForegroundColor Green
 
-    # 2. 7 skills → ~/.codebuddy/skills/ (frontmatter: name, description)
+    # 2. optional skills（当前仅 imp-experience） → ~/.codebuddy/skills/ (frontmatter: name, description)
     $skills = Get-CoreSkills $CoreDir
     foreach ($skill in $skills) {
       $fm = Build-Frontmatter $skill.Frontmatter @("name", "description")

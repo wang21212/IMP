@@ -1,6 +1,6 @@
 # IMP → DHS (DeepSeek Harness) 部署脚本
 # 入口 skill imp → ~/.dsh/skills/imp/SKILL.md (global-rules + tool-mapping + frontmatter)
-# 7 skills → ~/.dsh/skills/imp-*/SKILL.md (frontmatter: name, description, whenToUse)
+# optional skills（当前仅 imp-experience） → ~/.dsh/skills/imp-*/SKILL.md (frontmatter: name, description, whenToUse)
 # preset → ~/.dsh/.agent-presets/imp/
 
 param([string]$CoreDir, [string]$AgentsDir, [switch]$DryRun, [string]$Action = "deploy", [string]$TargetDir = ".")
@@ -28,7 +28,7 @@ switch ($Action) {
     if (Test-Path $tmPath) {
       $toolMapping = (Get-Content $tmPath -Raw -Encoding UTF8).TrimEnd()
     }
-    $impFrontmatter = "---`nname: imp`ndescription: IMP（Intent Management Protocol）全局入口路由 — 每次对话/每个新任务先按此执行：断点恢复 → 四级问题分类（任务级/功能级/骨架级/新项目）→ 路由到 imp-* 技能，保证意图不丢失、骨架不失控、上下文不断层。`nwhenToUse: 每次对话开始或收到新的开发协作请求时必读；用户提及「IMP」「意图管理」「接手项目」「继续上次」「评估 IMP」时优先触发。`n---`n`n"
+    $impFrontmatter = "---`nname: imp`ndescription: IMP（Intent Management Protocol）全局规则 — 每次对话/每个新任务先按此执行：断点恢复、执行契约、证据门槛与结构性变更确认，保证意图不丢失、骨架不失控、上下文不断层。`nwhenToUse: 每次对话开始或收到新的开发协作请求时必读；用户提及「IMP」「意图管理」「接手项目」「继续上次」时优先触发。`n---`n`n"
     $impContent = $impFrontmatter + "# IMP 全局入口规则（DHS 版）`n`n" + $globalRules + "`n`n" + $toolMapping
     $impPath = "$skillsDst/imp/SKILL.md"
     if (-not $DryRun) {
@@ -36,7 +36,7 @@ switch ($Action) {
     }
     Write-Host "  [entry-skill] imp → $impPath" -ForegroundColor Green
 
-    # 2. 7 skills (keep whenToUse)
+    # 2. optional skills（当前仅 imp-experience；keep whenToUse）
     $skills = Get-CoreSkills $CoreDir
     foreach ($skill in $skills) {
       $fm = Build-Frontmatter $skill.Frontmatter @("name", "description", "whenToUse")
