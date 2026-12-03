@@ -112,7 +112,7 @@ switch ($Action) {
       $cfg.hooks.UserPromptSubmit = @($cfg.hooks.UserPromptSubmit) + @($entry)
       if (-not $DryRun) {
         $json = $cfg | ConvertTo-Json -Depth 10
-        Write-File $cfgPath $json
+        [System.IO.File]::WriteAllText($cfgPath, $json, (New-Object System.Text.UTF8Encoding($false)))
       }
       Write-Host "  [hook] UserPromptSubmit → $cfgPath" -ForegroundColor Green
     }
@@ -141,7 +141,7 @@ switch ($Action) {
       $cfg.hooks.UserPromptSubmit = $kept
       if (-not $DryRun) {
         $json = $cfg | ConvertTo-Json -Depth 10
-        Write-File $cfgPath $json
+        [System.IO.File]::WriteAllText($cfgPath, $json, (New-Object System.Text.UTF8Encoding($false)))
       }
       Write-Host "  [hook] 已从 UserPromptSubmit 移除 imp-experience-inject" -ForegroundColor Green
     } else {
