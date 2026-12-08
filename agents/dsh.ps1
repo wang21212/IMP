@@ -1,6 +1,6 @@
 # IMP → DHS (DeepSeek Harness) 部署脚本
 # 入口 skill imp → ~/.dsh/skills/imp/SKILL.md (global-rules + tool-mapping + frontmatter)
-# optional skills（当前仅 imp-experience） → ~/.dsh/skills/imp-*/SKILL.md (frontmatter: name, description, whenToUse)
+# 8 skills → ~/.dsh/skills/imp-*/SKILL.md (frontmatter: name, description, whenToUse)
 # preset → ~/.dsh/.agent-presets/imp/
 
 param([string]$CoreDir, [string]$AgentsDir, [switch]$DryRun, [string]$Action = "deploy", [string]$TargetDir = ".")
@@ -36,7 +36,7 @@ switch ($Action) {
     }
     Write-Host "  [entry-skill] imp → $impPath" -ForegroundColor Green
 
-    # 2. optional skills（当前仅 imp-experience；keep whenToUse）
+    # 2. 8 skills（keep whenToUse）
     $skills = Get-CoreSkills $CoreDir
     foreach ($skill in $skills) {
       $fm = Build-Frontmatter $skill.Frontmatter @("name", "description", "whenToUse")

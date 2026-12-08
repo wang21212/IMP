@@ -1,7 +1,7 @@
 # IMP → Pi Agent 部署脚本
 # Pi Agent 用 ~/.pi/agent/rules/ 下的 .md 文件作为规则
 # global rules → ~/.pi/agent/rules/imp-global.md
-# optional skills（当前仅 imp-experience） → ~/.pi/agent/rules/imp-*.md
+# 8 skills → ~/.pi/agent/rules/imp-*.md
 
 param([string]$CoreDir, [string]$AgentsDir, [switch]$DryRun, [string]$Action = "deploy", [string]$TargetDir = ".")
 
@@ -27,7 +27,7 @@ switch ($Action) {
     }
     Write-Host "  [global-rules] → $globalPath" -ForegroundColor Green
 
-    # 2. optional skills（当前仅 imp-experience） → imp-*.md (纯 markdown)
+    # 2. 8 skills → imp-*.md (纯 markdown)
     $skills = Get-CoreSkills $CoreDir
     foreach ($skill in $skills) {
       $content = $skill.Body

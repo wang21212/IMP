@@ -1,7 +1,7 @@
 # IMP → Devin 部署脚本
 # Devin 是云端 agent，skills 在项目级 .devin/skills/ 下发现
 # global rules → .devin/skills/imp/SKILL.md (入口 skill，含 global-rules)
-# optional skills → .devin/skills/imp-*/SKILL.md
+# 8 skills → .devin/skills/imp-*/SKILL.md
 # deploy-experience-hook: 用户级经验注入（~/.imp/experience + Devin UserPromptSubmit hook）
 
 param([string]$CoreDir, [string]$AgentsDir, [switch]$DryRun, [string]$Action = "deploy", [string]$TargetDir = ".")
@@ -26,7 +26,7 @@ switch ($Action) {
 
     # 1. 入口 skill: imp (global-rules 内容)
     $globalRules = Get-CoreGlobalRules $CoreDir
-    $impFrontmatter = "---`nname: imp`ndescription: IMP（Intent Management Protocol）全局规则 — 每次对话自动加载：断点恢复、执行契约、证据门槛与结构性变更确认。`n---`n`n"
+    $impFrontmatter = "---`nname: imp`ndescription: IMP（Intent Management Protocol）全局入口路由 — 每次对话自动加载，断点恢复 → 四级判定 → 路由到 imp-* 技能。`n---`n`n"
     $impContent = $impFrontmatter + $globalRules
     $impPath = "$skillsDir/imp/SKILL.md"
     if (-not $DryRun) {
@@ -34,7 +34,7 @@ switch ($Action) {
     }
     Write-Host "  [entry-skill] imp → $impPath" -ForegroundColor Green
 
-    # 2. optional skills（当前仅 imp-experience）
+    # 2. 8 skills
     $skills = Get-CoreSkills $CoreDir
     foreach ($skill in $skills) {
       $fm = Build-Frontmatter $skill.Frontmatter @("name", "description")

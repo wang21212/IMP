@@ -1,7 +1,7 @@
 # IMP → Cursor 部署脚本
 # Cursor 没有全局 rules 文件，IMP 部署到项目级：
 # global rules → <项目>/.cursor/rules/imp-global.mdc (alwaysApply: true)
-# optional skills（当前仅 imp-experience） → <项目>/.cursor/rules/imp-*.mdc (alwaysApply: false, agent-requested)
+# 8 skills → <项目>/.cursor/rules/imp-*.mdc (alwaysApply: false, agent-requested)
 
 param([string]$CoreDir, [string]$AgentsDir, [switch]$DryRun, [string]$Action = "deploy", [string]$TargetDir = ".")
 
@@ -36,7 +36,7 @@ switch ($Action) {
     }
     Write-Host "  [global-rules] → $globalPath (alwaysApply)" -ForegroundColor Green
 
-    # 2. optional skills（当前仅 imp-experience） → imp-*.mdc (agent-requested, 不 alwaysApply)
+    # 2. 8 skills → imp-*.mdc (agent-requested, 不 alwaysApply)
     $skills = Get-CoreSkills $CoreDir
     foreach ($skill in $skills) {
       $desc = if ($skill.Frontmatter.description) { $skill.Frontmatter.description } else { $skill.Name }

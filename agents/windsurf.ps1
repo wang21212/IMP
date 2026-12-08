@@ -1,6 +1,6 @@
 # IMP → Windsurf (Cascade) 部署脚本
 # global rules → ~/.codeium/windsurf/memories/global_rules.md (upsert)
-# optional skills → ~/.codeium/windsurf/skills/imp-*/SKILL.md (frontmatter: name, description, 无 whenToUse)
+# 8 skills → ~/.codeium/windsurf/skills/imp-*/SKILL.md (frontmatter: name, description, 无 whenToUse)
 
 param([string]$CoreDir, [string]$AgentsDir, [switch]$DryRun, [string]$Action = "deploy")
 
