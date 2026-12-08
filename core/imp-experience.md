@@ -61,8 +61,8 @@ status: active              # draft / active / validated / deprecated
 confidence: medium          # low / medium / high
 applies_when: 跨文件复制 PPT 形状或图片时
 avoid_when: 单文件内部复制且不涉及外部图片关系时
-triggers:                   # 注入匹配的触发关键词
-  - ppt
+triggers:                   # 注入匹配的触发关键词：优先用用户原话（用户下次最可能还这么说），
+  - ppt                     # 城市/日期/人名/路径等可变名词用占位符泛化
   - pptx
   - 幻灯片
 inject: 跨文件复制 PPT 形状时把图片关系一起搬，否则图片变红叉
@@ -86,8 +86,14 @@ capture → draft → active → validated
 
 - **draft**：新条目默认态（高影响规范必须停留在此等确认）
 - **active**：低风险经验可直接进入（confidence=low/medium），参与软注入
-- **validated**：被复用且反馈成功，confidence 提升
+- **validated**：**必须至少有一次有记录的复用成功**（`experience_feedback` outcome=reused）才能进入，confidence 提升。不能靠时间熬到 validated
 - **deprecated**：过时/冲突/被新基模覆盖，不再注入但保留历史
+
+**频次门槛**（借鉴众忆）：单次弯路不配成为经验，重复出现的才是。
+- 首次发生的弯路/纠偏 → 仅写 trace `correction` 事件或 draft 条目，不直接 active
+- 跨会话/跨项目重复出现（≥2 次，以 trace correction 聚类或既有 draft 为据）→ 才可 active
+- 探索性的一次性任务 → 直接 skip，连 draft 都不建
+- 例外：造成实质损坏/返工代价高的坑、用户明确要求「记住这个」→ 可首次即 active，但 confidence 不得高于 medium
 
 置信度驱动注入排序：project > global，validated > active，confidence 高 > 低。deprecated/draft 不注入。
 
@@ -114,11 +120,12 @@ capture → draft → active → validated
 ## 写入流程
 
 1. 判断 type（lesson/norm）、scope（默认 project）
-2. 起草条目，填全 schema 字段，evidence 必须可指向具体 trace 事件或会话摘要
-3. 红线检查：无 secret、无硬命令措辞、applies_when/avoid_when 不为空
-4. 写文件到对应目录
-5. 追加 `experience_captured` trace 事件（含 item_id/type/scope/domain/confidence）
-6. 高影响规范或跨项目泛化 → 停留 draft，告知用户待确认
+2. **写入前查重**：先检索同 domain 的既有条目（项目级+用户级）。同主题已存在 → **update 合并而非新建**：保留旧条目中仍有效的做法/约束/失败原因，合并进新做法，追加 evidence，按反馈调整置信度/边界；`experience_captured` 的 detail 注明「update 合并」。禁止同一坑出现多个版本文件
+3. 起草条目，填全 schema 字段，evidence 必须可指向具体 trace 事件或会话摘要
+4. 红线检查：无 secret、无硬命令措辞、applies_when/avoid_when 不为空、无编造内容（见红线）
+5. 写文件到对应目录
+6. 追加 `experience_captured` trace 事件（含 item_id/type/scope/domain/confidence）
+7. 高影响规范或跨项目泛化 → 停留 draft，告知用户待确认
 
 ## 软注入契约（平台适配层接口）
 
@@ -141,6 +148,7 @@ capture → draft → active → validated
 ## 红线
 
 - 永不写入 secret/token/隐私信息；全局化前必须去项目特有敏感信息
+- **内容保真**：只记录真实执行过的命令、修复和失败原因；禁止编造对话/证据中没出现过的脚本和步骤——evidence 管元数据引用，本条管正文内容
 - 永不写成硬规则；注入文本必须带软声明
 - 高影响规范（涉流程/权限/安全/跨项目泛化）不经确认不得 active
 - trace 事件是生命周期的一部分：capture/inject/feedback 都要留痕
